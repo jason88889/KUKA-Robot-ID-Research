@@ -91,6 +91,9 @@
       display: none; flex-direction: column; gap: 12px;
     }
     .settings-popover.open { display: flex; }
+    @media (max-width: 640px) {
+      .settings-popover { position: fixed; left: 14px; right: 14px; top: 132px; width: auto; }
+    }
     .setting-row { display: flex; flex-direction: column; gap: 6px; }
     .setting-label { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
     .seg-full { display: grid; grid-template-columns: 1fr 1fr; background: var(--card-2); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
@@ -17071,24 +17074,24 @@ const NEWS_ITEMS = [
 
       // Donut helper for market share
       function makeDonutSvg(title, slices, centerTop, centerSub) {
-        const r = 34, cx = 50, cy = 54, circ = 2 * Math.PI * r;
+        const r = 30, cx = 48, cy = 65, circ = 2 * Math.PI * r;
         let offset = 0;
         const arcs = slices.map(s => {
           const dash = (s.pct / 100) * circ;
-          const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.col}" stroke-width="13" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+          const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.col}" stroke-width="11" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
           offset += dash;
           return el;
         }).join("");
         const legend = slices.map((s, i) => {
-          const ly = 28 + i * 16;
-          return `<rect x="102" y="${ly - 7}" width="8" height="8" rx="2" fill="${s.col}"/><text x="114" y="${ly}" font-size="9.5" font-weight="600" fill="${isDark ? '#F2F2F7' : '#1C1C1E'}">${s.label}</text><text x="218" y="${ly}" font-size="9.5" font-weight="700" fill="${txt}" text-anchor="end">${s.pct}%</text>`;
+          const ly = 37 + i * 16;
+          return `<rect x="98" y="${ly - 7}" width="8" height="8" rx="2" fill="${s.col}"/><text x="110" y="${ly}" font-size="9.5" font-weight="600" fill="${isDark ? '#F2F2F7' : '#1C1C1E'}">${s.label}</text><text x="218" y="${ly}" font-size="9.5" font-weight="700" fill="${txt}" text-anchor="end">${s.pct}%</text>`;
         }).join("");
         return `
-          <svg viewBox="0 0 226 108" style="width:100%;height:auto;background:var(--card-2);border-radius:10px;">
-            <text x="10" y="15" font-size="10" font-weight="700" fill="${txt}">${title}</text>
+          <svg viewBox="0 0 226 114" style="width:100%;height:auto;background:var(--card-2);border-radius:10px;">
+            <text x="10" y="17" font-size="10.5" font-weight="700" fill="${txt}">${title}</text>
             ${arcs}
             <text x="${cx}" y="${cy + 1}" font-size="11" font-weight="800" fill="${isDark ? '#F2F2F7' : '#1C1C1E'}" text-anchor="middle">${centerTop}</text>
-            <text x="${cx}" y="${cy + 12}" font-size="8" fill="${txt}" text-anchor="middle">${centerSub}</text>
+            <text x="${cx}" y="${cy + 12}" font-size="7.5" fill="${txt}" text-anchor="middle">${centerSub}</text>
             ${legend}
           </svg>
         `;
