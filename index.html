@@ -562,6 +562,10 @@
           <div><strong id="lblBModalForm">产品造型提炼：</strong><span id="bModalForm"></span></div>
           <div><strong id="lblBModalCoords">双象限坐标：</strong><span id="bModalCoords"></span></div>
         </div>
+        <div id="bModalMiniQuads" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;"></div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" id="bModalJumpBtn" class="btn" style="font-size:12px;">定位到上方完整双象限图 ↑</button>
+        </div>
       </div>
     </div>
   </div>
@@ -17187,7 +17191,7 @@ const NEWS_ITEMS = [
           <div class="panel">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title">${en ? 'Robot Product Design Quadrant' : '机器人产品外观定位象限图'}</h2>
+                <h2 class="panel-title" id="designQuadPanel">${en ? 'Robot Product Design Quadrant' : '机器人产品外观定位象限图'}</h2>
                 <span class="panel-sub">${en ? 'Click any bubble to inspect CMF & form factor' : '点击图中任意产品气泡，右侧同步拆解 CMF 与造型特征'}</span>
               </div>
             </div>
@@ -17510,6 +17514,47 @@ const NEWS_ITEMS = [
         ? `Affinity ${p.x} · Integration ${p.y} | Structure ${p.sx ?? p.x} · Flexibility ${p.sy ?? p.y}`
         : `外观亲和 ${p.x} · 集成 ${p.y} ｜ 场景结构化 ${p.sx ?? p.x} · 柔性协作 ${p.sy ?? p.y}`;
       document.getElementById("bModalCloseBtn").textContent = en ? "Done" : "完成";
+      document.getElementById("bModalJumpBtn").textContent = en ? "Jump to Full Quadrants ↑" : "定位到上方完整双象限图 ↑";
+
+      const isDark = document.documentElement.classList.contains("dark");
+      const mTxt = isDark ? "#AEAEB2" : "#636366";
+      const mGrid = isDark ? "rgba(255,255,255,0.12)" : "rgba(60,60,67,0.14)";
+      const mBg = isDark ? "#2C2C2E" : "#F9F9FB";
+      const peers = BENCH_PRODUCTS.filter(x => x.cat === p.cat);
+
+      function renderMiniQuad(title, vx, vy, xLbl, yLbl, useScenario) {
+        const w = 260, h = 156, pd = 22;
+        const pw = w - pd * 2, ph = h - pd * 2;
+        const tx = v => pd + (v / 100) * pw;
+        const ty = v => pd + (1 - (v - 45) / 55) * ph;
+        const px = tx(vx), py = ty(vy);
+        const peerDots = peers.map(q => {
+          const qx = tx(useScenario ? (q.sx ?? q.x) : q.x);
+          const qy = ty(useScenario ? (q.sy ?? q.y) : q.y);
+          return `<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="2.2" fill="${q.color}" opacity="0.28"/>`;
+        }).join("");
+        return `
+          <div style="background:var(--card-2);border-radius:12px;padding:8px;">
+            <div style="font-size:11px;font-weight:700;color:var(--text-2);margin-bottom:4px;">${title}</div>
+            <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+              <rect x="${pd}" y="${pd}" width="${pw}" height="${ph}" rx="6" fill="${mBg}" stroke="${mGrid}"/>
+              <line x1="${pd + pw/2}" y1="${pd}" x2="${pd + pw/2}" y2="${pd + ph}" stroke="${mGrid}" stroke-dasharray="3 3"/>
+              <line x1="${pd}" y1="${pd + ph/2}" x2="${pd + pw}" y2="${pd + ph/2}" stroke="${mGrid}" stroke-dasharray="3 3"/>
+              ${peerDots}
+              <line x1="${px.toFixed(1)}" y1="${pd}" x2="${px.toFixed(1)}" y2="${pd + ph}" stroke="${p.color}" stroke-width="1" opacity="0.45" stroke-dasharray="2 2"/>
+              <line x1="${pd}" y1="${py.toFixed(1)}" x2="${pd + pw}" y2="${py.toFixed(1)}" stroke="${p.color}" stroke-width="1" opacity="0.45" stroke-dasharray="2 2"/>
+              <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="${p.color}" opacity="0.22"/>
+              <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>
+              <text x="${w/2}" y="${h - 5}" font-size="8.5" font-weight="600" fill="${mTxt}" text-anchor="middle">${xLbl}</text>
+              <text x="10" y="${h/2}" font-size="8.5" font-weight="600" fill="${mTxt}" text-anchor="middle" transform="rotate(-90 10 ${h/2})">${yLbl}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      document.getElementById("bModalMiniQuads").innerHTML =
+        renderMiniQuad(en ? `Design Position (${p.x}, ${p.y})` : `外观定位坐标 (${p.x}, ${p.y})`, p.x, p.y, en ? "Form Affinity →" : "造型亲和度 →", en ? "Integration →" : "集成度 →", false) +
+        renderMiniQuad(en ? `Scenario Position (${p.sx ?? p.x}, ${p.sy ?? p.y})` : `实用场景坐标 (${p.sx ?? p.x}, ${p.sy ?? p.y})`, p.sx ?? p.x, p.sy ?? p.y, en ? "Env Structure →" : "环境结构化 →", en ? "Flexibility →" : "柔性协作 →", true);
 
       document.getElementById("benchModal").classList.add("open");
     }
@@ -17695,6 +17740,11 @@ const NEWS_ITEMS = [
     });
     document.getElementById("bModalPrevBtn").addEventListener("click", () => stepBenchModal(-1));
     document.getElementById("bModalNextBtn").addEventListener("click", () => stepBenchModal(1));
+    document.getElementById("bModalJumpBtn").addEventListener("click", () => {
+      document.getElementById("benchModal").classList.remove("open");
+      const target = document.getElementById("designQuadPanel");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     document.getElementById("modalCloseBtn").addEventListener("click", () => document.getElementById("detailModal").classList.remove("open"));
     document.getElementById("detailModal").addEventListener("click", e => {
       if (e.target.id === "detailModal") document.getElementById("detailModal").classList.remove("open");
